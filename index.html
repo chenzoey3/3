@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campbell Biology Ch46 - 68題完整版（即時回饋版）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+            padding: 20px; 
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            background: white; 
+            border-radius: 15px; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3); 
+            overflow: hidden; 
+        }
+        .header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+        }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.3); margin-top: 15px; border-radius: 4px; }
+        .progress-fill { height: 100%; background: #4ade80; transition: width 0.3s; border-radius: 4px; }
+        .content { padding: 40px; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+        .stat-card { padding: 20px; background: #f9fafb; border-radius: 10px; text-align: center; border: 2px solid #e5e7eb; }
+        .stat-number { font-size: 28px; font-weight: 700; color: #667eea; }
+        .stat-label { font-size: 12px; color: #6b7280; margin-top: 8px; font-weight: 600; }
+        
+        .question-card {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+        .question-card.answered { border-color: #667eea; background: #f3f0ff; }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .question-num { font-weight: 700; color: #667eea; font-size: 18px; }
+        .question-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .status-pending { background: #fef3c7; color: #78350f; }
+        .status-correct { background: #d1fae5; color: #065f46; }
+        .status-incorrect { background: #fee2e2; color: #991b1b; }
+        
+        .question-text { 
+            font-size: 16px; 
+            font-weight: 600; 
+            color: #1f2937; 
+            margin-bottom: 25px; 
+            line-height: 1.6;
+        }
+        
+        .options-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s;
+        }
+        .option:hover:not(.disabled) { border-color: #667eea; background: #f3f0ff; }
+        .option input { margin-right: 12px; margin-top: 3px; cursor: pointer; width: 18px; height: 18px; }
+        .option-label { cursor: pointer; flex: 1; font-size: 15px; }
+        .option.selected { border-color: #667eea; background: #ede9fe; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        .option.correct { border-color: #4ade80; background: #f0fdf4; }
+        .option.incorrect { border-color: #ef4444; background: #fef2f2; }
+        .option.disabled { cursor: not-allowed; opacity: 0.8; }
+        
+        .feedback-box {
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border-left: 5px solid;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .feedback-correct {
+            background: #ecfdf5;
+            border-left-color: #4ade80;
+            color: #065f46;
+        }
+        .feedback-incorrect {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+            color: #991b1b;
+        }
+        .feedback-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .feedback-answer {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+        .feedback-explanation {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid;
+        }
+        .feedback-correct .feedback-explanation {
+            border-top-color: rgba(4, 120, 87, 0.2);
+        }
+        .feedback-incorrect .feedback-explanation {
+            border-top-color: rgba(185, 28, 28, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .completion {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .completion-emoji { font-size: 60px; margin-bottom: 20px; }
+        .completion-title { font-size: 28px; font-weight: 700; color: #667eea; margin-bottom: 15px; }
+        .score-display { font-size: 48px; font-weight: 700; color: #667eea; margin: 20px 0; }
+        .completion-message { font-size: 16px; color: #6b7280; margin: 20px 0; }
+        .accuracy-text { font-size: 18px; font-weight: 600; color: #667eea; margin-bottom: 30px; }
+        
+        .hidden { display: none !important; }
+        
+        @media (max-width: 768px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .button-group { flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 Campbell Biology Ch46 - 動物繁殖</h1>
+            <p>68題完整版 | 即時回饋 | 詳細詳解</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 統計資訊 -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="correctCount">0</div>
+                    <div class="stat-label">正確答題</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalAnswered">0</div>
+                    <div class="stat-label">已回答</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="accuracy">-</div>
+                    <div class="stat-label">正確率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="remaining">68</div>
+                    <div class="stat-label">剩餘題數</div>
+                </div>
+            </div>
+
+            <!-- 測驗容器 -->
+            <div id="quizContainer">
+                <div class="question-card" id="questionCard">
+                    <div class="question-header">
+                        <span class="question-num" id="qNum">Q1 / 68</span>
+                        <span class="question-status status-pending" id="qStatus">未回答</span>
+                    </div>
+                    <div class="question-text" id="qText"></div>
+                    <div class="options-grid" id="optionsGrid"></div>
+                    <div id="feedbackContainer"></div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="submitAnswer()" id="submitBtn" style="background: #ccc; color: #999; cursor: not-allowed;">確認答案</button>
+                    <button class="btn-secondary" onclick="previousQuestion()" id="prevBtn">上一題</button>
+                    <button class="btn-secondary" onclick="nextQuestion()" id="nextBtn">下一題</button>
+                </div>
+            </div>
+
+            <!-- 完成視圖 -->
+            <div id="completionView" class="hidden">
+                <div class="completion">
+                    <div class="completion-emoji">🎉</div>
+                    <div class="completion-title">68題全部完成！</div>
+                    <div class="score-display" id="finalScore">0/68</div>
+                    <div class="completion-message" id="completionMessage"></div>
+                    <div class="accuracy-text" id="finalAccuracy"></div>
+                    <button class="btn-primary" onclick="location.reload()" style="margin-top: 20px; font-size: 16px; padding: 15px 40px;">重新開始</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [{"id":1,"section":"46.1","text":"Regeneration, the regrowth of lost body parts, normally follows ________.","options":["A) all types of asexual reproduction","B) fission","C) fragmentation","D) parthenogenesis"],"correct":"C","explanation":"破裂（fragmentation）是無性生殖方式，生物體分裂成片段，每個片段重新生長成新個體"},{"id":2,"section":"46.1","text":"Asexual reproduction results in offspring that are genetically identical to their parent. What type of cell process occurs to generate this type of offspring?","options":["A) mitosis","B) meiosis","C) cell fusion","D) fertilization"],"correct":"A","explanation":"有絲分裂產生兩個遺傳同一的女細胞，每個細胞具有與親細胞相同的染色體"},{"id":3,"section":"46.1","text":"What makes sexually reproduced offspring genetically different from their parents?","options":["A) genetic recombination during meiosis","B) genetic recombination during mitosis","C) crossing over during mitosis","D) Sexual reproduction does not produce genetically different offspring."],"correct":"A","explanation":"減數分裂期間發生遺傳重組（交叉互換和獨立分配），產生新的基因組合"},{"id":4,"section":"46.1","text":"Which of the following organisms reproduces by fission?","options":["A) lamprey","B) bluefin tuna","C) whiptail lizards","D) stony corals"],"correct":"D","explanation":"石珊瑚通過分裂進行無性生殖。七鰓鰻、藍鰭金槍魚進行有性生殖"},{"id":5,"section":"46.1","text":"On a submarine expedition to the ocean bottom, you discover a population of fish that are only female. What type of reproduction does this fish most likely use?","options":["A) sexual","B) budding","C) cloning","D) parthenogenesis"],"correct":"D","explanation":"只有雌性的種群表示孤雌生殖（卵未受精直接發育）"},{"id":6,"section":"46.1","text":"Sexual reproduction ________.","options":["A) results in over half of the offspring being female","B) produces offspring of greater genetic variety compared to offspring resulting from asexual reproduction","C) is completed more rapidly than asexual reproduction","D) is better suited to environments with relatively constant conditions"],"correct":"B","explanation":"有性生殖產生遺傳多樣的後代，增強種群對環境變化的適應性"},{"id":7,"section":"46.1","text":"Environmental cues that influence the timing of reproduction generally do so by ________.","options":["A) increasing the body temperature","B) providing access to water for external fertilization","C) increasing ambient temperature most favorable for sex","D) direct effects on hormonal control mechanisms"],"correct":"D","explanation":"環境線索（光、溫、食物）通過激活下丘腦→垂體→促性腺激素系統起作用"},{"id":8,"section":"46.1","text":"Evidence that parthenogenic whiptail lizards are derived from sexually reproducing ancestors includes ________.","options":["A) the requirement for male-like behaviors in some females before their partners will ovulate","B) the development and then regression of testes prior to sexual maturation","C) the observation that all of the offspring are haploid","D) the persistence of a vestigial penis among some of the females"],"correct":"A","explanation":"孤雌蜥蜴需要交配行為刺激才能排卵，這是進化遺留"},{"id":9,"section":"46.1","text":"In an animal that switches between sexual and asexual reproduction, when is sexual reproduction more likely to occur?","options":["A) when conditions for survival are favorable","B) when conditions for survival are unfavorable","C) when males and females find each other","D) What conditions favor sexual over asexual remains a complete mystery."],"correct":"B","explanation":"環境惡劣時，動物轉向有性生殖以增加遺傳多樣性"},{"id":10,"section":"46.1","text":"Genetic mutations in asexually reproducing organisms lead to more evolutionary changes than do genetic mutations in sexually reproducing ones because ________.","options":["A) asexually reproducing organisms, but not sexually reproducing organisms, pass all mutations on to their offspring","B) sexually reproducing organisms can produce more offspring in a given time than can asexually reproducing organisms","C) more genetic variation is present in organisms that reproduce asexually than is present in those that reproduce sexually","D) asexually reproducing organisms have more dominant genes than organisms that reproduce sexually"],"correct":"A","explanation":"無性生殖中所有突變都直接傳遞給後代並表現"},{"id":11,"section":"46.1","text":"Asexual reproduction results in greater reproductive success than does sexual reproduction when ________.","options":["A) pathogens are rapidly diversifying","B) there is some potential for rapid overpopulation","C) a species is expanding into diverse geographic settings","D) a species is in a stable and favorable environment"],"correct":"D","explanation":"穩定環境中無性生殖優勢明顯：繁殖快、後代多"},{"id":12,"section":"46.1","text":"Sexual reproduction ________.","options":["A) allows animals to conserve resources and reproduce only during optimal conditions","B) can produce diverse phenotypes that may enhance survival of a population in a changing environment","C) enables males and females to remain isolated from each other while rapidly colonizing habitats","D) guarantees that both parents will provide care for each offspring"],"correct":"B","explanation":"有性生殖產生多樣表型，在變化環境中提高適應性"},{"id":13,"section":"46.1","text":"For water fleas of the genus Daphnia, switching from a pattern of asexual reproduction to sexual reproduction coincides with ________.","options":["A) environmental conditions becoming more favorable for offspring","B) greater abundance of food resources for offspring","C) periods of temperature or food stresses on adults","D) exhaustion of an individual's supply of eggs"],"correct":"C","explanation":"水蚤在溫度下降或食物短缺時轉向有性生殖，產生耐久卵"},{"id":14,"section":"46.1","text":"Among nonmammalian vertebrates, the cloaca is an anatomical structure that functions as ________.","options":["A) a specialized sperm-transfer device produced only by males","B) a shared pathway for the digestive, excretory, and reproductive systems","C) a source of nutrients for developing sperm in the testes","D) a gland that secretes mucus to lubricate the vaginal opening"],"correct":"B","explanation":"泄殖腔是非哺乳動物的消化、排泄、生殖系統的共同終末孔"},{"id":15,"section":"46.2","text":"Females of many insect species, including honeybee queens, can store gametes shed by their mating partners in ________.","options":["A) their nests","B) the abdominal tract","C) the uterus","D) the spermatheca"],"correct":"D","explanation":"儲精囊是昆蟲雌性的精子儲存器官，蜜蜂皇后可長期儲存精子"},{"id":16,"section":"46.2","text":"Animals that have external fertilization are most likely to reproduce in which of the following areas?","options":["A) sand dune","B) polar ice sheet","C) shallow lake","D) tallgrass prairie"],"correct":"C","explanation":"外部受精需要水環境保護配子，淺湖是兩棲動物理想生境"},{"id":17,"section":"46.2","text":"In close comparisons, external fertilization often yields more offspring than does internal fertilization. However, internal fertilization typically offers the advantage that ________.","options":["A) it requires less time and energy to be devoted to reproduction","B) the smaller number of offspring produced often receive a greater amount of parental investment","C) it permits the most rapid population increase","D) it requires expression of fewer genes and maximizes genetic stability"],"correct":"B","explanation":"內部受精產生少量後代，親本能精心照料，提高存活率"},{"id":18,"section":"46.2","text":"You decide to study two species of birds, both of which form monogamous pairs (one male and one female). In species 1, you find that the eggs in a pair's nest are in fact almost always the offspring of that pair. In species 2, you are surprised to find that many of the eggs in a nest were actually fathered by males of neighboring pairs. Apparently, mating outside of monogamous pairings is widespread in species 2. Given this information, what would be the logical prediction to make before comparing testes size of males of the two species?","options":["A) Testes of species 1 are larger than testes of species 2.","B) Testes of species 2 are larger than testes of species 1.","C) There is no relationship between this observation and the size of the testes.","D) The testes of the individual within each species would be exactly the same size."],"correct":"B","explanation":"配偶外交配普遍→精子競爭→睾丸更大以產生更多精子"},{"id":19,"section":"46.2","text":"You decide to study two species of birds, both of which form monogamous pairs (one male and one female). In species 1, you find that the eggs in a pair's nest are in fact almost always the offspring of that pair. In species 2, you are surprised to find that many of the eggs in a nest were actually fathered by males of neighboring pairs. Apparently, mating outside of monogamous pairings is widespread in species 2. What would you expect to observe if you examined the reproductive tracts of the female birds in the species?","options":["A) Females of species 2 would have sperm from multiple males in their reproductive tracts.","B) Females of species 1 would have sperm from multiple males in their reproductive tracts, but would only use their partners' sperm to fertilize eggs.","C) Ovaries of species 1 are larger than those of species 2.","D) Females of species 1 would produce more oocytes."],"correct":"A","explanation":"配偶外交配普遍的物種中，雌性生殖道有多個雄性的精子"},{"id":20,"section":"46.2","text":"Egg laying in fruit flies can be triggered (induced) when males deposit their sperm in the spermathecae of the females. What is the selective advantage of induced egg laying for the male flies?","options":["A) Because egg laying is induced upon mating, the males do not have to produce as much sperm.","B) More eggs can be fertilized at once when egg laying is induced.","C) Induced egg laying ensures that a male fly's sperm is used for fertilization.","D) Mating takes less time, so less energy is expended by the males."],"correct":"C","explanation":"誘導產卵確保該雄性的精子優先受精"},{"id":21,"section":"46.3","text":"Which of the following structures in females is analogous in function to the vas deferens in males?","options":["A) urethra","B) oviduct","C) uterus","D) vagina"],"correct":"B","explanation":"卵輸管和輸精管都是運輸配子的導管，功能同源"},{"id":22,"section":"46.3","text":"In humans, the follicular cells that remain behind in the ovary following ovulation become ________.","options":["A) the ovarian endometrium that is shed at the time of the menses","B) a steroid-hormone synthesizing structure called the corpus luteum","C) the thickened portion of the uterine wall","D) the placenta, which secretes cervical mucus"],"correct":"B","explanation":"排卵後卵泡細胞轉變為黃體，分泌孕酮和雌激素"},{"id":23,"section":"46.3","text":"At the time of fertilization, the maturation of the human oogonium has resulted in ________.","options":["A) one secondary oocyte","B) two primary oocytes","C) four secondary oocytes","D) four zygotes"],"correct":"A","explanation":"受精時減數分裂II完成，產生一個卵細胞和一個精子"},{"id":24,"section":"46.3","text":"Which of the following are similar between spermatogenesis and oogenesis in vertebrate animals? Both oogenesis and spermatogenesis ________.","options":["A) Both begin at the onset of sexual maturity","B) Both result in the production of four functional haploid cells from one diploid cell","C) Both lead to the production of gametes from germ cells","D) Both are complete at the time of birth"],"correct":"C","explanation":"精卵生成都從生殖細胞出發，通過減數分裂產生配子"},{"id":25,"section":"46.3","text":"Mature human sperm and ova are similar in that they ________.","options":["A) both have the same number of chromosomes","B) are approximately the same size","C) each have a flagellum that provides motility","D) are produced from puberty until death"],"correct":"A","explanation":"成熟精子和卵都是單倍體，各含23條染色體"},{"id":26,"section":"46.3","text":"Among mammals, the male and female genital structures that consist mostly of erectile tissue include the ________.","options":["A) penis and clitoris","B) vas deferens and oviduct","C) testes and ovaries","D) prostate and ovaries"],"correct":"A","explanation":"陰莖和陰蒂都由海綿體（勃起組織）組成，是同源器官"},{"id":27,"section":"46.3","text":"Among human males, both semen and urine normally travel along the ________.","options":["A) vas deferens","B) seminal vesicle","C) urethra","D) ureter"],"correct":"C","explanation":"尿道既輸送尿液又輸送精液，射精時括約肌閉合防止尿液進入"},{"id":28,"section":"46.3","text":"Human sperm cells first arise in the ________.","options":["A) prostate gland","B) vas deferens","C) seminiferous tubules","D) epididymis"],"correct":"C","explanation":"精囊小管是精子發生的場所，位於睾丸內"},{"id":29,"section":"46.3","text":"The surgical removal of the seminal vesicles would likely ________.","options":["A) cause sterility because sperm would not be produced","B) cause sterility because sperm would not be able to exit the body","C) greatly reduce the volume of semen","D) cause the testes to migrate back into the abdominal cavity"],"correct":"C","explanation":"精囊分泌精液的大部分液體，去除後精液量減少但仍可繁殖"},{"id":30,"section":"46.3","text":"Increasing the temperature of the human scrotum by 2°C (that is, near the normal body core temperature) and holding it there would most likely ________.","options":["A) reduce the fertility of the man by impairing the production of gonadal steroid hormones","B) reduce the fertility of the man by impairing spermatogenesis","C) reduce the man's sexual interest","D) increase the fertility of the affected man by enhancing the rate of steroidogenesis"],"correct":"B","explanation":"精子發生需要低溫環境（34-35°C），升溫會損害精子發生"},{"id":31,"section":"46.3","text":"Refer to the following figure, which diagrams the reproductive anatomy of the human female, to answer the question. In the figure, which letter points to the corpus luteum?","options":["A) A","B) B","C) C","D) D"],"correct":"D","explanation":"根據圖示，D點指向卵巢內的黃體"},{"id":32,"section":"46.3","text":"Refer to the following figure, which diagrams the reproductive anatomy of the human female, to answer the question. In the figure, which letter points to the cervix?","options":["A) A","B) C","C) D","D) E"],"correct":"B","explanation":"根據圖示，C點指向子宮頸"},{"id":33,"section":"46.5","text":"Refer to the following figure, which diagrams the reproductive anatomy of the human female, to answer the question. In the figure, which structure is the site of embryo implantation?","options":["A) B","B) C","C) D","D) E"],"correct":"D","explanation":"根據圖示，E點指向子宮（胚胎著床位置）"},{"id":34,"section":"46.3","text":"Refer to the following figure, which diagrams the reproductive anatomy of the human male, to answer the question. In the figure, which letter points to the prostate gland?","options":["A) A","B) B","C) C","D) D"],"correct":"B","explanation":"根據圖示，B點指向前列腺"},{"id":35,"section":"46.3","text":"Refer to the following figure, which diagrams the reproductive anatomy of the human male, to answer the question. In the figure, which letter points to the vas deferens?","options":["A) A","B) B","C) C","D) D"],"correct":"D","explanation":"根據圖示，D點指向輸精管"},{"id":36,"section":"46.3","text":"For which of the following is the number the same in spermatogenesis and oogenesis?","options":["A) timing of meiotic divisions","B) functional gametes produced by meiosis","C) meiotic divisions required to produce each gamete","D) different cell types produced by meiosis"],"correct":"C","explanation":"精卵生成都需兩次減數分裂（減數分裂I和II）"},{"id":37,"section":"46.3","text":"Which statement about human reproduction is correct?","options":["A) Spermatogonia and oogonia are haploid cells.","B) In humans, spermatogenesis and oogenesis both function best at normal, core body temperatures.","C) A human oocyte only completes meiosis II after a sperm penetrates it.","D) The earliest stages of spermatogenesis occur closest to the lumen of the seminiferous tubules."],"correct":"C","explanation":"卵母細胞的減數分裂II在精子進入時完成"},{"id":38,"section":"46.4","text":"A physician finds that a nine-year-old male patient is entering puberty much earlier than usual. Such a condition is most likely the result of a tumor in the ________.","options":["A) hypothalamus, producing elevated levels of testosterone","B) anterior pituitary, producing elevated levels of testosterone","C) testes, producing elevated levels of estrogen","D) anterior pituitary, producing elevated levels of gonadotropins"],"correct":"D","explanation":"9歲進入青春期→促性腺激素升高→垂體腺瘤"},{"id":39,"section":"46.4","text":"A male's \"primary\" sex characteristics include ________.","options":["A) deepening of the voice at puberty","B) development of the seminal vesicles and associated ducts","C) elongation of the skeleton prior to puberty","D) onset of growth of facial hair at puberty"],"correct":"B","explanation":"主要性徵包括生殖器官發育（精囊和導管）"},{"id":40,"section":"46.4","text":"The primary difference between estrous and menstrual cycles is that ________.","options":["A) the endometrium shed by the uterus during the estrous cycle is reabsorbed with no extensive fluid flow out of the body, whereas the shed endometrium of menstrual cycles is excreted from the body","B) behavioral changes during estrous cycles are much less apparent than those of menstrual cycles","C) season and climate have less pronounced effects on estrous cycles than they do on menstrual cycles","D) copulation normally occurs across the estrous cycle, whereas in menstrual cycles copulation only occurs during the period surrounding ovulation"],"correct":"A","explanation":"月經周期的內膜脫落排出；發情周期的內膜重吸收"},{"id":41,"section":"46.4","text":"In correct chronological order, the three phases of the human ovarian cycle that gives rise to a mature oocyte are ________.","options":["A) follicular → luteal → secretory","B) menstrual → proliferative → secretory","C) follicular → ovulation → luteal","D) proliferative → luteal → ovulation"],"correct":"C","explanation":"卵巢周期順序：卵泡期→排卵→黃體期"},{"id":42,"section":"46.4","text":"In correct chronological order, the three phases of the human uterine cycle are ________.","options":["A) follicular → luteal → secretory","B) menstrual → proliferative → secretory","C) follicular → ovulation → luteal","D) proliferative → luteal → ovulation"],"correct":"B","explanation":"子宮周期順序：月經期→增生期→分泌期"},{"id":43,"section":"46.3","text":"An inactivating mutation in the progesterone receptor gene would likely result in ________.","options":["A) the absence of secondary sex characteristics","B) the inability of the uterus to support pregnancy","C) enlarged and hyperactive uterine endometrium","D) the absence of mammary gland development"],"correct":"B","explanation":"孕酮受體喪失→子宮無法維持妊娠"},{"id":44,"section":"46.4","text":"A primary response by the Leydig cells in the testes to the presence of luteinizing hormone is an increase in the synthesis and secretion of ________.","options":["A) inhibin","B) testosterone","C) oxytocin","D) progesterone"],"correct":"B","explanation":"LH刺激Leydig細胞產生睾酮"},{"id":45,"section":"46.4","text":"Which hormone is released from the Sertoli cells that inhibits the release of follicle stimulating hormone?","options":["A) inhibin","B) luteinizing hormone (LH)","C) follicle-stimulating hormone (FSH)","D) gonadotropin-releasing hormone (GnRH)"],"correct":"A","explanation":"Sertoli細胞分泌的抑制素反饋抑制FSH"},{"id":46,"section":"46.4","text":"The primary function of the corpus luteum is to ________.","options":["A) nourish and protect the egg cell","B) maintain progesterone and estrogen synthesis after ovulation has occurred","C) stimulate the development of the mammary glands","D) support pregnancy in the second and third trimesters"],"correct":"B","explanation":"黃體維持孕酮和雌激素分泌，支持子宮內膜"},{"id":47,"section":"46.4","text":"Menopause is characterized by ________.","options":["A) the loss of responsiveness by the ovaries to follicle-stimulating hormone (FSH) and luteinizing hormone (LH)","B) a decline in production of the gonadotropin hormones by the anterior pituitary gland","C) wearing away of the uterine endometrium","D) a halt in the synthesis of gonadotropin-releasing hormone by the brain"],"correct":"A","explanation":"絕經期卵巢對FSH和LH無反應"},{"id":48,"section":"46.4","text":"Use the following information to answer the question. For your internship at the local zoo, you have been assigned to help with the new orangutan-breeding program. Little is known about orangutan reproductive hormones, but hormone feedback cycles are often the same in closely related animals. Which of the following hormones would you use if you want to induce ovulation right away?","options":["A) estradiol (estrogen)","B) progesterone","C) luteinizing hormone (LH)","D) follicle-stimulating hormone (FSH)"],"correct":"C","explanation":"LH激增觸發排卵，所以用LH立即誘導排卵"},{"id":49,"section":"46.4","text":"Use the following information to answer the question. For your internship at the local zoo, you have been assigned to help with the new orangutan-breeding program. Little is known about orangutan reproductive hormones, but hormone feedback cycles are often the same in closely related animals. Which of the following hormones would you use if you want to induce ovulation in a few days?","options":["A) estradiol (estrogen)","B) progesterone","C) luteinizing hormone (LH)","D) follicle-stimulating hormone (FSH)"],"correct":"A","explanation":"雌激素升高→LH峰值→排卵，所以用雌激素誘導未來排卵"},{"id":50,"section":"46.5","text":"Labor contractions can be increased by the medical use of a synthetic drug that mimics the action of ________.","options":["A) inhibin","B) luteinizing hormone","C) oxytocin","D) prolactin"],"correct":"C","explanation":"合成催產素（oxytocin）增加子宮收縮強度"},{"id":51,"section":"46.5","text":"In excreted urine, a reliable \"marker\" that a pregnancy has initiated is ________.","options":["A) progesterone","B) estrogen","C) follicle-stimulating hormone","D) human chorionic gonadotropin (hCG)"],"correct":"D","explanation":"hCG是受孕的可靠標誌，妊娠5-6天後可檢測"},{"id":52,"section":"46.5","text":"Two contraceptive methods that are considered permanent and that block the gametes from moving to a site where fertilization can occur are ________.","options":["A) the male condom and female condom","B) the male condom and oral contraceptives","C) vasectomy and tubal ligation","D) the diaphragm and subcutaneous progesterone implant"],"correct":"C","explanation":"輸精管結紮和輸卵管結紮都是永久性避孕法"},{"id":53,"section":"46.5","text":"________ is a medical procedure that prevents oocytes from reaching the uterus.","options":["A) Vasectomy","B) Endometriosis","C) Tubal ligation","D) Coitus interruptus"],"correct":"C","explanation":"輸卵管結紮阻止卵子進入子宮"},{"id":54,"section":"46.5","text":"A vasectomy ________.","options":["A) eliminates spermatogenesis","B) eliminates testosterone synthesis","C) prevents implantation of an embryo","D) prevents sperm from entering the male urethra"],"correct":"D","explanation":"輸精管結紮阻止精子進入男性尿道"},{"id":55,"section":"46.5","text":"Once uterine contractions have begun, the female body releases several hormones that act in a positive feedback loop. The purpose of this feedback loop is ________.","options":["A) to promote the development of a new follicle","B) to ensure continued contractions until labor is complete","C) inhibit the release of prostaglandins","D) decrease the number of oxytocin receptors in the uterus"],"correct":"B","explanation":"正反饋迴圈：催產素→宮縮→更多催產素→持續宮縮"},{"id":56,"section":"46.5","text":"A pregnant woman comes into the hospital past her due date. The doctor decides it is time for the baby to be delivered. Before performing a cesarean section, the doctor wants to try to induce labor. Which of the following would she most likely inject?","options":["A) progesterone","B) luteinizing hormone (LH)","C) follicle-stimulating hormone (FSH)","D) oxytocin"],"correct":"D","explanation":"催產素注射能誘發分娩宮縮"},{"id":57,"section":"46.5","text":"An ectopic pregnancy occurs when a fertilized egg implants somewhere other than in the lining of the uterus. Usually it implants in the oviduct. Which of the following would be the most likely explanation for such a pregnancy being unsuccessful?","options":["A) The orientation of the baby would be sideways.","B) Human chorionic gonadotropin (hCG) cannot be produced in the oviduct.","C) The lining of the oviduct is unable to support the developing fetus.","D) The necessary hormones cannot reach the developing fetus in the oviduct."],"correct":"C","explanation":"輸卵管內膜無法支持胚胎發育→異位妊娠失敗"},{"id":58,"section":"46.5","text":"Use the following information to answer the question. Estrogens found in the environment have raised concerns about effects on reproductive health of animals. Researchers studied the effects that estrogens in the water have on sexual differentiation in zebrafish. What is the significance of using the concentrations of 5, 25, and 100 ng/l of 17β-estradiol in this experiment?","options":["A) These concentrations are similar to those found in many animals.","B) These concentrations are found in the environment.","C) These concentrations are effective, yet not lethal to the fish.","D) These concentrations are standard in toxicology assays."],"correct":"B","explanation":"使用環境發現濃度評估環境風險"},{"id":59,"section":"46.5","text":"Use the following information to answer the question. Estrogens found in the environment have raised concerns about effects on reproductive health of animals. Researchers studied the effects that estrogens in the water have on sexual differentiation in zebrafish. You are assigned to write the report to the Environmental Protection Agency that needs to decide what level of 17β-estradiol to permit in sewage output. Given the data presented, what concentration of 17β-estradiol would you suggest is safe to prevent feminization of fish?","options":["A) 2.5 ng/l","B) 12.5 ng/l","C) 25 ng/l","D) 100 ng/l"],"correct":"C","explanation":"25ng/l是安全濃度（低於該濃度無性比失調）"},{"id":60,"section":"46.5","text":"Which of the following is the most likely explanation for the absence of a protective filter blocking the passage of alcohol between the maternal and fetal circulations in humans?","options":["A) There has not been enough time to evolve such a barrier.","B) Such a barrier would probably also block important molecules that need to be passed to the fetus.","C) The maternal and fetal blood mix directly together in an area with many villi, so a barrier is impossible.","D) Alcohol has some positive effects on the fetus, so evolution has resulted in an intermediate level of filtering that blocks all but the worst abuses of alcohol."],"correct":"B","explanation":"血腦屏障若阻止酒精也會阻止營養物質進入胎兒"},{"id":61,"section":"46.2","text":"Which of the following characterizes parthenogenesis?","options":["A) An individual may change its sex during its lifetime.","B) Specialized groups of cells grow into new individuals.","C) An organism is first a male and then a female.","D) An egg develops without being fertilized."],"correct":"D","explanation":"孤雌生殖：卵不受精直接發育"},{"id":62,"section":"46.2","text":"In male mammals, excretory and reproductive systems share","options":["A) the vas deferens.","B) the urethra.","C) the seminal vesicle.","D) the prostate."],"correct":"B","explanation":"尿道是泌尿和生殖系統的共用通道"},{"id":63,"section":"46.2","text":"Which of the following is not properly paired?","options":["A) seminiferous tubule—cervix","B) vas deferens—oviduct","C) testosterone—estradiol","D) scrotum—labia majora"],"correct":"A","explanation":"精囊小管和子宮頸不是同源結構"},{"id":64,"section":"46.2","text":"Peaks of LH and FSH production occur during","options":["A) the menstrual flow phase of the uterine cycle.","B) the beginning of the follicular phase of the ovarian cycle.","C) the period just before ovulation.","D) the secretory phase of the uterine cycle."],"correct":"C","explanation":"LH峰值在排卵前達到最高"},{"id":65,"section":"46.2","text":"During human gestation, rudiments of all organs develop","options":["A) in the first trimester.","B) in the second trimester.","C) in the third trimester.","D) during the blastocyst stage."],"correct":"A","explanation":"器官形成主要在第一孕期（前12週）"},{"id":66,"section":"46.2","text":"Which of the following is a true statement?","options":["A) All mammals have menstrual cycles.","B) The endometrial lining is shed in menstrual cycles but reabsorbed in estrous cycles.","C) Estrous cycles are more frequent than menstrual cycles.","D) Ovulation occurs before the endometrium thickens in estrous cycles."],"correct":"B","explanation":"月經周期內膜脫落；發情周期內膜重吸收"},{"id":67,"section":"46.2","text":"For which of the following is the number the same in human males and females?","options":["A) interruptions in meiotic divisions","B) functional gametes produced by meiosis","C) meiotic divisions required to produce each gamete","D) different cell types produced by meiosis"],"correct":"C","explanation":"精卵都需2次減數分裂"},{"id":68,"section":"46.2","text":"Which statement about human reproduction is false?","options":["A) Fertilization occurs in the oviduct.","B) Spermatogenesis and oogenesis require different temperatures.","C) An oocyte completes meiosis after a sperm penetrates it.","D) The earliest stages of spermatogenesis occur closest to the lumen of the seminiferous tubules."],"correct":"D","explanation":"精子發生從基底膜開始，最成熟的精子在管腔中心"}];
+        let state = { currentQ: 0, answers: {}, submitted: {} };
+
+        function updateSubmitButton() {
+            const selected = document.querySelector('input[name="answer"]:checked');
+            const answered = state.submitted[questions[state.currentQ].id] || false;
+            const btn = document.getElementById('submitBtn');
+            
+            if (answered) {
+                btn.disabled = true;
+                btn.style.background = '#ccc';
+                btn.style.color = '#999';
+                btn.style.cursor = 'not-allowed';
+                btn.textContent = '已提交';
+            } else if (selected) {
+                btn.disabled = false;
+                btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                btn.style.color = 'white';
+                btn.style.cursor = 'pointer';
+                btn.textContent = '確認答案';
+            } else {
+                btn.disabled = true;
+                btn.style.background = '#ccc';
+                btn.style.color = '#999';
+                btn.style.cursor = 'not-allowed';
+                btn.textContent = '請先選擇答案';
+            }
+        }
+
+        function renderQuestion() {
+            const q = questions[state.currentQ];
+            const answered = state.submitted[q.id] || false;
+            const selected = state.answers[q.id];
+            const isCorrect = selected === q.correct;
+
+            // 更新問題號和狀態
+            document.getElementById('qNum').textContent = `Q${q.id} / 68`;
+            let statusHTML = '未回答';
+            let statusClass = 'status-pending';
+            if (answered) {
+                statusHTML = isCorrect ? '✓ 正確' : '✗ 錯誤';
+                statusClass = isCorrect ? 'status-correct' : 'status-incorrect';
+            }
+            const statusEl = document.getElementById('qStatus');
+            statusEl.textContent = statusHTML;
+            statusEl.className = 'question-status ' + statusClass;
+
+            // 問題文本
+            document.getElementById('qText').textContent = q.text;
+
+            // 選項
+            const optHTML = q.options.map(opt => {
+                const letter = opt[0];
+                const isSelected = selected === letter;
+                const isCorrectOpt = letter === q.correct;
+                let cls = 'option';
+                if (answered) {
+                    if (isCorrectOpt) cls += ' correct';
+                    if (isSelected && !isCorrect) cls += ' incorrect';
+                    cls += ' disabled';
+                } else if (isSelected) {
+                    cls += ' selected';
+                }
+                return `
+                    <label class="${cls}">
+                        <input type="radio" name="answer" value="${letter}" 
+                            ${isSelected ? 'checked' : ''} 
+                            ${answered ? 'disabled' : ''}
+                            onchange="updateSubmitButton()">
+                        <span class="option-label">${opt.substring(3)}</span>
+                    </label>
+                `;
+            }).join('');
+            document.getElementById('optionsGrid').innerHTML = optHTML;
+
+            // 回饋
+            let feedHTML = '';
+            if (answered) {
+                const feedClass = isCorrect ? 'feedback-correct' : 'feedback-incorrect';
+                const feedTitle = isCorrect ? '✅ 恭喜！答案正確！' : '❌ 答案錯誤';
+                const correctAnswer = isCorrect ? '你的答案正確' : `正確答案是：<span style="font-size: 16px; color: inherit;">${q.correct}</span>`;
+                feedHTML = `
+                    <div class="feedback-box ${feedClass}">
+                        <div class="feedback-title">${feedTitle}</div>
+                        <div class="feedback-answer">${correctAnswer}</div>
+                        <div class="feedback-explanation">
+                            <strong>📚 詳細解析：</strong><br>
+                            ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('feedbackContainer').innerHTML = feedHTML;
+
+            // 按鈕狀態
+            updateSubmitButton();
+            document.getElementById('prevBtn').disabled = state.currentQ === 0;
+            document.getElementById('nextBtn').disabled = state.currentQ === 67;
+
+            // 卡片狀態
+            const card = document.getElementById('questionCard');
+            if (answered) {
+                card.classList.add('answered');
+            } else {
+                card.classList.remove('answered');
+            }
+
+            updateStats();
+        }
+
+        function submitAnswer() {
+            const selected = document.querySelector('input[name="answer"]:checked');
+            if (!selected) return;
+            const q = questions[state.currentQ];
+            state.answers[q.id] = selected.value;
+            state.submitted[q.id] = true;
+            renderQuestion();
+        }
+
+        function previousQuestion() {
+            if (state.currentQ > 0) {
+                state.currentQ--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQ < 67) {
+                state.currentQ++;
+                renderQuestion();
+            } else {
+                completeQuiz();
+            }
+        }
+
+        function completeQuiz() {
+            const correct = questions.filter(q => state.answers[q.id] === q.correct).length;
+            
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('completionView').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = correct + '/68';
+            
+            const pct = Math.round((correct / 68) * 100);
+            document.getElementById('finalAccuracy').textContent = '正確率：' + pct + '%';
+            
+            let message = '';
+            if (pct === 100) message = '完美滿分！🌟 你就是最強的！';
+            else if (pct >= 90) message = '優秀成績！🎯 再複習一下就能滿分！';
+            else if (pct >= 80) message = '不錯的成績！📚 繼續努力吧！';
+            else if (pct >= 70) message = '還可以！💪 再加油練習！';
+            else message = '加油！🚀 多複習幾遍就會進步！';
+            
+            document.getElementById('completionMessage').textContent = message;
+        }
+
+        function updateStats() {
+            const answered = Object.keys(state.submitted).length;
+            const correct = questions.filter(q => state.answers[q.id] === q.correct).length;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('totalAnswered').textContent = answered;
+            document.getElementById('accuracy').textContent = answered ? Math.round((correct / answered) * 100) + '%' : '-';
+            document.getElementById('remaining').textContent = 68 - answered;
+            document.querySelector('.progress-fill').style.width = ((answered / 68) * 100) + '%';
+        }
+
+        // 初始化
+        renderQuestion();
+    </script>
+</body>
+</html>
